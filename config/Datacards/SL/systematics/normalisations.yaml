@@ -28,10 +28,12 @@ uncertainties:
 
   # DY (0.4-4 % of the SR background) has no control region here. PROPOSAL, to be revisited: the
   # DL DY CR prior; the DL DY non-closure (MC over data by 5-35 % at high DNN) is within it.
+  # DY is merged into Minor (sl_common.yaml): the prior moves its members inside Minor.
   - name: CMS_bbww_SL_norm_DY
-    type: lnN
-    processes: [ DY ]
-    value: 0.20
+    type: shape
+    processes: [ Minor ]
+    preprocess:
+      member_values: { DY_M_10to50: 0.20, DY_M_50: 0.20 }
 
   # TT and W+jets normalisations: generous priors, one per jet category; the fit has the SR windows
   # only (no control region), so they are constrained by the SR alone. SL names of their own: a

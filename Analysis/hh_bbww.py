@@ -115,6 +115,8 @@ def GetWeight(
         weights_to_apply.append(f"{GetDYbbtautauReweight()}")
     if "dy_hhbbww" in weights_this_process:
         weights_to_apply.append(f"{GetDYbbwwReweight()}")
+    # if "top_pt" in weights_this_process:
+    #     weights_to_apply.append(f"{GetTopPtWeight()}")
 
     # total_weight = "*".join(weights_to_apply)
     total_weight_resolved = "*".join(weights_to_apply + weights_to_apply_resolved)
@@ -174,6 +176,11 @@ def GetTriggerWeight():
         for lep in ["lep1", "lep2"]
     }
     return f"(trgSF_lep == 1 ? ({sf['lep1']}) : trgSF_lep == 2 ? ({sf['lep2']}) : 1.0)"
+
+
+# def GetTopPtWeight():
+#     top_pt_weight = "weight_base_top_ptUp_rel"
+#     return top_pt_weight
 
 
 class DataFrameBuilderForHistograms(DataFrameBuilderBase):
@@ -830,6 +837,10 @@ def defineJetSelections(df, isData, era="Run3_2023BPix"):
         "hadWcand_FatJet",
         "SelectedFatJet_pt > 0.0 && SelectedFatJet_msoftdrop > 20.0 && SelectedFatJet_particleNetWithMass_WvsQCD > 0.1",
     )
+    # df = df.Define(
+    #     "hadWcand_FatJet",
+    #     "SelectedFatJet_pt > 0.0 && SelectedFatJet_msoftdrop > 20.0",
+    # )
     # Create a mask removing FatJets that are chosen as the FatBJet
     df = df.Define(
         "FatWJet_HbbBoostedSel",

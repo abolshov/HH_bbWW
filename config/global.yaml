@@ -155,7 +155,8 @@ corrections: &corrections_default
     ntags_branch: nBTaggedJets
     pt_ll_gen: ll_pt_gen
   top_pt:
-    stages: [ AnaTuple, AnaTupleMerge ]
+    stages: [ AnaTuple, AnaTupleMerge, HistTuple ]
+    # stages: [ AnaTuple, AnaTupleMerge ]
     processes: [ TT, custom_CI_Background_TT ]
     branch: genTop_pt
     parameterization: data_nlo
@@ -1619,11 +1620,11 @@ histTuple_flavors:
     # of SR_SL and SR_SL_Fakeable: the inputs of the single-lepton fit and of its fake-lepton
     # estimate. No DNN cut is applied in the sub-regions. DeepHME_mass is filled in the base regions
     # only: in a sub-region it would be the base region's histogram restricted to the HME interval.
-    regions: [ SR_SL, CR_SL_TT, CR_SL_ST, CR_SL_WJets, CR_SL_DY, CR_SL_H, CR_SL_VV, SR_SL_Fakeable ]
+    regions: [ SR_SL, SR_SL_Fakeable ]
     sub_regions:
       - name: HMESub
         cuts: config/sub_regions/hme_SL_v2610.yaml
-        regions: [ SR_SL, CR_SL_TT, CR_SL_ST, CR_SL_WJets, CR_SL_DY, CR_SL_H, CR_SL_VV, SR_SL_Fakeable ]
+        regions: [ SR_SL,  SR_SL_Fakeable ]
         points: all
         channels: [ e, mu ]
         variables: [ "TwoStageDNN_M{mass}_binary" ]
@@ -1642,6 +1643,14 @@ histTuple_flavors:
 
     variables:
       - DeepHME_mass
+
+      - TwoStageDNN_Signal
+      - TwoStageDNN_TT
+      - TwoStageDNN_ST
+      - TwoStageDNN_WJets
+      - TwoStageDNN_DY
+      - TwoStageDNN_H
+      - TwoStageDNN_VV
 
       - TwoStageDNN_M250_binary
       - TwoStageDNN_M260_binary
@@ -1782,6 +1791,60 @@ histTuple_flavors:
       - TwoStageDNN_M1300_binary
       - TwoStageDNN_M1400_binary
       - TwoStageDNN_M1500_binary
+
+      - TwoStageDNN_Signal
+      - TwoStageDNN_TT
+      - TwoStageDNN_ST
+      - TwoStageDNN_WJets
+      - TwoStageDNN_DY
+      - TwoStageDNN_H
+      - TwoStageDNN_VV
+
+  TopPtReweighting:
+    regions:
+      - CR_SL_TT
+      - CR_SL_TT_Fakeable
+      - TT_CR
+    # DNN Outputs (Shapes)
+    fullResolution_variables: [ ]
+
+    variables:
+      - DeepHME_mass
+      - lep1_pt
+      - lep1_eta
+      - lep2_pt
+      - lep2_eta
+      - bjet1_pt
+      - bjet1_eta
+      - bjet1_btagPNetB
+      - bjet2_pt
+      - bjet2_eta
+      - bjet2_btagPNetB
+
+      - TwoStageDNN_Signal
+      - TwoStageDNN_TT
+      - TwoStageDNN_ST
+      - TwoStageDNN_WJets
+      - TwoStageDNN_DY
+      - TwoStageDNN_H
+      - TwoStageDNN_VV
+
+  SL_HME_Windows_and_WTagger_SF:
+    regions:
+      - SR_SL
+      - CR_SL_TT
+      - CR_SL_WJets
+      - CR_SL_ST
+    # DNN Outputs (Shapes)
+    fullResolution_variables: [
+      DeepHME_mass,
+      fatwjet_particleNetWithMass_WvsQCD,
+      fatwjet_pt,
+      fatwjet_eta,
+    ]
+
+    variables:
+      - DeepHME_mass
 
       - TwoStageDNN_Signal
       - TwoStageDNN_TT

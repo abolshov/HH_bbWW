@@ -26,10 +26,10 @@ uncertainties:
 
   # DY NNLO QCD + NLO EW, 2094.2 x 3 pb, +0.7 -1.1 %:
   # https://twiki.cern.ch/twiki/bin/viewauth/CMS/MATRIXCrossSectionsat13p6TeV
-  # DY_M_50 only, as in DL (DY_M_10to50 has its PDF+alpha_s and its QCD-scale / PDF shapes below)
+  # DY_M_50 only, as in DL (DY_M_10to50 has its PDF+alpha_s below)
   - name: QCD_scale_DY
     type: shape
-    processes: [ DY ]
+    processes: [ Minor ]  # DY is merged into Minor (sl_common.yaml)
     preprocess:
       member_values: { DY_M_50: [ -0.011, 0.007 ] }
   # ttV (ttZ + ttW): there is no LHC Top WG 13.6 TeV recommendation yet. +-12 % covers the NLO QCD
@@ -51,7 +51,7 @@ uncertainties:
   # region in the SL fit).
   - name: PDF_alphas
     type: shape
-    processes: [ TT, ST, DY, Minor ]
+    processes: [ TT, ST, Minor ]
     preprocess:
       member_values:
         TT: 0.025
@@ -95,23 +95,8 @@ uncertainties:
     type: shape
     processes: [ W ]
     members: *pdf_hessian_alphas
-  # DY: the DL names, so the DL and SL DY theory uncertainties are correlated
-  - name: QCDscale_shape_DY_M_50
-    type: shape
-    processes: [ DY ]
-    members: *qcd_scale_7point
-  - name: pdf_shape_DY_M_50
-    type: shape
-    processes: [ DY ]
-    members: *pdf_hessian_alphas
-  - name: QCDscale_shape_DY_M_10to50
-    type: shape
-    processes: [ DY ]
-    members: *qcd_scale_7point
-  - name: pdf_shape_DY_M_10to50
-    type: shape
-    processes: [ DY ]
-    members: *pdf_hessian_alphas
+  # DY: no QCD-scale / PDF shapes, DY is merged into Minor (sl_common.yaml); its normalisation
+  # nuisances (QCD_scale_DY, PDF_alphas above) act on its members inside Minor.
   - name: QCDscale_shape_ST
     type: shape
     processes: [ ST ]

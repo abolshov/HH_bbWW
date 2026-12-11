@@ -4425,7 +4425,7 @@ binary_DNN_m2000_vs_HME:
 # Multiclass DNN, mass-independent: stored as probabilities (multiclass_output save_as: probability),
 # which fill the bins [0, 0.5), [0.5, 1) and, for p = 1, [1, 1.5) of this axis
 TwoStageDNN_Signal:
-  x_bins: "94|-23.5:23.5"
+  x_bins: "50|0:1"
   x_title: Multiclass DNN Signal logit
   y_title: Events
   use_log_y: True
@@ -4433,52 +4433,52 @@ TwoStageDNN_Signal:
   blind: True
 
 TwoStageDNN_TT:
-  x_bins: "94|-23.5:23.5"
+  x_bins: "50|0:1"
   x_title: Multiclass DNN TT logit
   y_title: Events
   use_log_y: True
   divide_by_bin_width: False
-  blind: True
+  blind: False
 
 TwoStageDNN_ST:
-  x_bins: "94|-23.5:23.5"
+  x_bins: "50|0:1"
   x_title: Multiclass DNN ST logit
   y_title: Events
   use_log_y: True
   divide_by_bin_width: False
-  blind: True
+  blind: False
 
 TwoStageDNN_WJets:
-  x_bins: "94|-23.5:23.5"
+  x_bins: "50|0:1"
   x_title: Multiclass DNN WJets logit
   y_title: Events
   use_log_y: True
   divide_by_bin_width: False
-  blind: True
+  blind: False
 
 TwoStageDNN_DY:
-  x_bins: "94|-23.5:23.5"
+  x_bins: "50|0:1"
   x_title: Multiclass DNN DY logit
   y_title: Events
   use_log_y: True
   divide_by_bin_width: False
-  blind: True
+  blind: False
 
 TwoStageDNN_H:
-  x_bins: "94|-23.5:23.5"
+  x_bins: "50|0:1"
   x_title: Multiclass DNN H logit
   y_title: Events
   use_log_y: True
   divide_by_bin_width: False
-  blind: True
+  blind: False
 
 TwoStageDNN_VV:
-  x_bins: "94|-23.5:23.5"
+  x_bins: "50|0:1"
   x_title: Multiclass DNN VV logit
   y_title: Events
   use_log_y: True
   divide_by_bin_width: False
-  blind: True
+  blind: False
 
 Pzeta:
   x_bins: "50|-200:300"
