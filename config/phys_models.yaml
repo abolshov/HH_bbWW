@@ -31,6 +31,16 @@ Run3_Model:
   data: &Run3_Model_data
     - Data_Full
 
+# DeepHME training production: every X->HH signal, the nonresonant SM HH and the backgrounds to
+# train on. For anaTuple production only, Run3_2022 to Run3_2023BPix (no HH samples later).
+Run3_Model_DeepHME:
+  name: "DeepHME training samples"
+  backgrounds:
+    - HH
+    - TT
+  signals: *Run3_Model_signals
+  data: [ ]
+
 # Run3_Model with DY split by mass: DY_M_10to50 and DY_M_50 (the stitched M>50 inclusive and
 # binned samples) are merged and plotted as two backgrounds instead of one DY; and single H split
 # by production mode (ggH, VBFH, VH, ttH), as the fit inputs need (each mode has its own cross-section

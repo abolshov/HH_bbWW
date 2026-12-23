@@ -20,6 +20,10 @@ MuonObservables = [
     "pfRelIso04_all",
     "pfRelIso03_all",
     "miniPFRelIso_all",
+    "ptErr",
+    "bsConstrainedPt",
+    "bsConstrainedPtErr",
+    "tunepRelPt",
 ]
 ElectronObservables = [
     "mvaNoIso_WP80",
@@ -36,6 +40,8 @@ ElectronObservables = [
     "dz",
     "sip3d",
     "superclusterEta",
+    "energyErr",
+    "scEtOverPt",
 ]
 
 TauObservables = [
@@ -192,6 +198,57 @@ defaultColToSave = [
     "SoftActivityJetNjets2",
     "SoftActivityJetNjets5",
     "SoftActivityJetNjets10",
+]
+
+# Raw NanoAOD event-level columns copied as-is, each only if the input has it. The PF MET is
+# MET_* in NanoAODv12 and PFMET_* in v15: whichever the input has is stored under its own name.
+# DeepMET*_pt/phi are NaN in about 1% of the events in v12 and are stored raw.
+# PuppiMET_*Unclustered* are the NanoAOD unclustered-energy shifts, stored for information only.
+ExtraEventObservables = [
+    f"{met}_{var}"
+    for met in ["MET", "PFMET"]
+    for var in [
+        "pt",
+        "phi",
+        "covXX",
+        "covXY",
+        "covYY",
+        "significance",
+        "sumEt",
+        "sumPtUnclustered",
+    ]
+] + [
+    "DeepMETResolutionTune_pt",
+    "DeepMETResolutionTune_phi",
+    "DeepMETResponseTune_pt",
+    "DeepMETResponseTune_phi",
+    "RawPuppiMET_pt",
+    "RawPuppiMET_phi",
+    "RawPuppiMET_sumEt",
+    "PuppiMET_ptUnclusteredUp",
+    "PuppiMET_ptUnclusteredDown",
+    "PuppiMET_phiUnclusteredUp",
+    "PuppiMET_phiUnclusteredDown",
+    "Rho_fixedGridRhoFastjetAll",
+    "Rho_fixedGridRhoFastjetCentralChargedPileUp",
+    "PV_npvsGood",
+]
+ExtraEventObservablesMC = ["GenMET_pt", "GenMET_phi"]
+
+# Low-pt jets of the Type-1 MET re-correction, a NanoAOD collection stored whole (no selection).
+CorrT1METJetObservables = ["rawPt", "eta", "phi", "area", "muonSubtrFactor"]
+
+# Jet_* columns stored for the forward jets, each only if the input (or the jet corrections,
+# for ptRes) defines it.
+ForwardJetObservables = [
+    "ptRes",
+    "rawFactor",
+    "area",
+    "neEmEF",
+    "neHEF",
+    "chHEF",
+    "PNetRegPtRawCorr",
+    "PNetRegPtRawRes",
 ]
 
 # Add this functionality eventually
@@ -495,6 +552,22 @@ def defineForwardJetVariables(dfw, isData):
     if not isData:
         for var in JetObservablesMC:
             dfw.DefineAndAppend(f"ForwardJet_{var}", f"Jet_{var}[ForwardJet_sel]")
+    existing_cols = {str(c) for c in dfw.df.GetColumnNames()}
+    for var in ForwardJetObservables:
+        if f"Jet_{var}" in existing_cols:
+            dfw.DefineAndAppend(f"ForwardJet_{var}", f"Jet_{var}[ForwardJet_sel]")
+
+
+def defineExtraEventVariables(dfw, isData):
+    """Raw NanoAOD columns copied as they are, each only if the input has it."""
+    existing_cols = {str(c) for c in dfw.df.GetColumnNames()}
+    columns = list(ExtraEventObservables)
+    if not isData:
+        columns.extend(ExtraEventObservablesMC)
+    columns.extend(f"CorrT1METJet_{var}" for var in CorrT1METJetObservables)
+    for column in columns:
+        if column in existing_cols and column not in dfw.colToSave:
+            dfw.colToSave.append(column)
 
 
 def defineMETVariables(dfw, met_type):
@@ -732,6 +805,7 @@ def addAllVariables(
     defineFatJetVariables(dfw, isData)
     defineForwardJetVariables(dfw, isData)
     defineMETVariables(dfw, global_params["met_type"])
+    defineExtraEventVariables(dfw, isData)
 
     if trigger_class is not None:
         hltBranches = dfw.Apply(
@@ -745,3 +819,30 @@ def addAllVariables(
         )
     if has_gen_hvv:
         defineSignalVariables(dfw)
+
+    dropColumnsToSave(dfw, global_params.get("anaTuple_drop_columns"))
+
+
+def dropColumnsToSave(dfw, drop_columns):
+    """Opt-in slimming of the stored anaTuple: the columns named in `anaTuple_drop_columns`
+    (exact names, e.g. set in a user_custom for a dedicated production) are left out of the
+    Snapshot. They are still defined, so whatever reads them while the anaTuple is made
+    (selection, weights, triggers) is unchanged. A listed name that this production does not
+    store is ignored. Unset or empty (the default): every column is stored."""
+    if not drop_columns:
+        return
+    if not isinstance(drop_columns, (list, tuple)) or not all(
+        isinstance(c, str) for c in drop_columns
+    ):
+        raise RuntimeError(
+            f"anaTuple_drop_columns must be a list of column names, got {drop_columns!r}."
+        )
+    drop_columns = set(drop_columns)
+    stored = set(dfw.colToSave)
+    dfw.colToSave = [c for c in dfw.colToSave if c not in drop_columns]
+    not_stored = sorted(drop_columns - stored)
+    print(
+        f"anaTuple_drop_columns: not storing {len(stored & drop_columns)} columns;"
+        f" {len(not_stored)} listed names are not stored by this production anyway:"
+        f" {not_stored}"
+    )
