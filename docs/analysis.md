@@ -49,6 +49,23 @@ Processes with `genInfo: [ TT ]` store, next to the usual observables:
 `TTInfo_*` columns must stay scalars: the anaTuple stores all columns that share a prefix as one
 collection, so an array under `TTInfo_` would turn the count into an array as well.
 
+## Stored gen-level HH information
+
+The X→HH signals and the nonresonant `HH` process store the two gen-level Higgs bosons. All columns
+are scalars; the p4 columns are `pt`, `eta`, `phi`, `mass`.
+
+| Column | Content | Samples |
+|---|---|---|
+| `genHbb_*`, `genb{1,2}_*`, `genb{1,2}_vis_*` | the H→bb̄, its b quarks (ordered by p<sub>T</sub>) and the gen jets matched to them (0 if none) | all |
+| `genHVV_*`, `genV{1,2}_*`, `genV{1,2}prod{1,2}_*` | the H→VV, the bosons and their decay products | bb̄WW |
+| `genHtautau_*` | the last-copy Higgs of H→ττ (not the ττ sum, which misses radiated photons) | bb̄ττ |
+| `genTau{1,2}_*`, `genTau{1,2}_vis_*` | the full last-copy τ, ordered by p<sub>T</sub>, and its visible part | bb̄ττ |
+| `genTau{1,2}_kind` | `GenLepton::Kind`: 3 = τ→e, 4 = τ→μ, 5 = hadronic | bb̄ττ |
+| `genTau{1,2}_nChargedHadrons`, `genTau{1,2}_nNeutralHadrons` | hadrons of the τ decay | bb̄ττ |
+
+If the H→ττ or the H→bb̄ is not found, its p4 columns are 0 (and the τ kind and hadron counts -1); a
+H→VV that is not found stops the job.
+
 ## Corrections in Run3_2024 and later
 
 `config/Run3_2024/global.yaml` (and 2025, 2026) inherits the analysis-wide `corrections:` block

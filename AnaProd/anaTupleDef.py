@@ -627,6 +627,8 @@ def defineSignalVariables(dfw):
                 f"GenPart_pdgId[ H_to_VV.legs.at({boson - 1}).leg_index.at({prod - 1}) ]",
             )
 
+
+def defineGenHbbVariables(dfw):
     # save gen level H->bb
     dfw.Define(
         "H_to_bb",
@@ -649,6 +651,34 @@ def defineSignalVariables(dfw):
                 f"{name}_vis_{var}",
                 f"static_cast<float>(H_to_bb.leg_vis_p4[{b_quark - 1}].{var}())",
             )
+
+
+def defineGenHTauTauVariables(dfw):
+    """Gen H->tautau: the Higgs and its two taus, ordered by the pt of the full tau."""
+    import os
+
+    from FLAF.Common.Utilities import DeclareHeader
+
+    ana_dir = os.path.dirname(os.path.dirname(os.path.abspath(AnaBaseline.__file__)))
+    DeclareHeader(os.path.join(ana_dir, "include", "GenHTauTau.h"))
+    dfw.Define("H_to_tautau", "hh_bbww::GetGenHTauTau(genLeptons)")
+    for var in PtEtaPhiM:
+        dfw.DefineAndAppend(
+            f"genHtautau_{var}", f"static_cast<float>(H_to_tautau.cand_p4.{var}())"
+        )
+    for leg in [0, 1]:
+        name = f"genTau{leg + 1}"
+        for var in PtEtaPhiM:
+            dfw.DefineAndAppend(
+                f"{name}_{var}",
+                f"static_cast<float>(H_to_tautau.leg_p4[{leg}].{var}())",
+            )
+            dfw.DefineAndAppend(
+                f"{name}_vis_{var}",
+                f"static_cast<float>(H_to_tautau.leg_vis_p4[{leg}].{var}())",
+            )
+        for var in ["kind", "nChargedHadrons", "nNeutralHadrons"]:
+            dfw.DefineAndAppend(f"{name}_{var}", f"H_to_tautau.leg_{var}[{leg}]")
 
 
 def defineGenVariables(dfw, dataset_cfg):
@@ -722,8 +752,9 @@ def defineGenVariables(dfw, dataset_cfg):
         )
 
 
-# The signal entries of the physics models, by whether their decay has an H->VV, which
-# defineSignalVariables reconstructs at gen level. A signal in neither set is refused.
+# The signal entries of the physics models, by the decay of the Higgs that does not go to bb:
+# H->VV (defineSignalVariables) or H->tautau (defineGenHTauTauVariables), reconstructed at gen
+# level next to the H->bb. A signal in neither set is refused.
 signals_with_hvv = {
     "GluGluToRadion_bbWW_1L",
     "GluGluToRadion_bbWW_2L",
@@ -733,25 +764,32 @@ signals_with_hvv = {
     "custom_CI_Signal",
     "custom_CI_Signal_SL",
 }
-signals_without_hvv = {
+signals_with_htt = {
     "GluGluToRadion_bbTauTau",
     "GluGluToBulkGraviton_bbTauTau",
 }
 
 has_gen_hvv = None
+has_gen_htt = None
 
 
 def Initialize(setup, dataset_name):
-    global has_gen_hvv
+    global has_gen_hvv, has_gen_htt
     original = setup.original_process(setup.datasets[dataset_name]["process_name"])
     has_gen_hvv = False
-    if setup.phys_model.listed_process_type(original) == "signals":
-        if original not in signals_with_hvv | signals_without_hvv:
+    has_gen_htt = False
+    if original == "HH":
+        # One process for all decays of the nonresonant HH: only the dataset name tells them apart.
+        has_gen_htt = "2B2Tau" in dataset_name
+        has_gen_hvv = not has_gen_htt
+    elif setup.phys_model.listed_process_type(original) == "signals":
+        if original not in signals_with_hvv | signals_with_htt:
             raise RuntimeError(
                 f"Signal '{original}' of dataset '{dataset_name}' is in neither"
-                " signals_with_hvv nor signals_without_hvv."
+                " signals_with_hvv nor signals_with_htt."
             )
         has_gen_hvv = original in signals_with_hvv
+        has_gen_htt = original in signals_with_htt
 
 
 def addAllVariables(
@@ -813,12 +851,16 @@ def addAllVariables(
         )
         dfw.colToSave.extend(hltBranches)
 
-    if has_gen_hvv is None:
+    if has_gen_hvv is None or has_gen_htt is None:
         raise RuntimeError(
             "anaTupleDef.Initialize(setup, dataset_name) was not called."
         )
     if has_gen_hvv:
         defineSignalVariables(dfw)
+    if has_gen_htt:
+        defineGenHTauTauVariables(dfw)
+    if has_gen_hvv or has_gen_htt:
+        defineGenHbbVariables(dfw)
 
     dropColumnsToSave(dfw, global_params.get("anaTuple_drop_columns"))
 
